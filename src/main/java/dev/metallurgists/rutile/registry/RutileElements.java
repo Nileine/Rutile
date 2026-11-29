@@ -144,12 +144,20 @@ public class RutileElements {
         return RutileRegistries.ELEMENTS_REGISTRY.stream().toList();
     }
 
-    public static ElementLike create(String name, String symbol, int colour, double mass) {
-        return create(new Element(symbol, colour, mass, Rutile.id(name)));
+    public static ElementLike create(ResourceLocation id, String symbol, int colour, double mass, int oxidationState) {
+        return create(new Element(symbol, colour, mass, oxidationState, id));
+    }
+
+    public static ElementLike create(String name, String symbol, int colour, double mass, int oxidationState) {
+        return create(new Element(symbol, colour, mass, oxidationState, Rutile.id(name)));
     }
 
     public static ElementLike create(ResourceLocation id, String symbol, int colour, double mass) {
-        return create(new Element(symbol, colour, mass, id));
+        return create(id, symbol, colour, mass, 0);
+    }
+
+    public static ElementLike create(String name, String symbol, int colour, double mass) {
+        return create(name, symbol, colour, mass, 0);
     }
 
     public static ElementLike create(Element element) {
