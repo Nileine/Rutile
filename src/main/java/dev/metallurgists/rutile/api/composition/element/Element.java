@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Objects;
 
 public class Element implements IDisplayedName, ElementLike {
-    public static final Element NULL = new Element("?", 0xffbf4cd2, 1, Rutile.id("null"));
+    public static final Element NULL = new Element("?", 0xffbf4cd2, 0, 1, Rutile.id("null"));
 
     private String descriptionId;
 
@@ -23,12 +23,16 @@ public class Element implements IDisplayedName, ElementLike {
     private final double mass;
 
     @Getter
+    private final int oxidation;
+
+    @Getter
     private final int color;
 
-    public Element(String symbol, int color, double mass, ResourceLocation id) {
+    public Element(String symbol, int color, double mass, int oxidation, ResourceLocation id) {
         this.symbol = symbol;
         this.color = color;
         this.mass = mass;
+        this.oxidation = oxidation;
         this.id = id;
     }
 
