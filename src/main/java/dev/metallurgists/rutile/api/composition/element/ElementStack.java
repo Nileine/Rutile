@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.List;
+import java.util.Objects;
 
 public class ElementStack implements IComposable {
     @Getter
@@ -37,9 +38,9 @@ public class ElementStack implements IComposable {
 
 	public static class Isotope {
 		public static final Codec<Isotope> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Codec.DOUBLE.fieldOf("mass").forGetter(Isotope::getMass),
-			Codec.doubleRange(0.0, 1.0).fieldOf("fraction").forGetter(Isotope::getFraction)
-		).apply(instance, Isotope::new);
+            Codec.DOUBLE.fieldOf("mass").forGetter(Isotope::getMass),
+            Codec.doubleRange(0.0, 1.0).fieldOf("fraction").forGetter(Isotope::getFraction)
+        ).apply(instance, Isotope::new));
 
 		@Getter
 		private final double mass;
