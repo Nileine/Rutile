@@ -66,7 +66,7 @@ public class CompositionHandler {
             LangBuilder compositionName = RutileClient.getLang();
             createTooltip(compositionName, composition);
             add(toolTip, compositionName);
-            appendIsotopeTooltips(toolTip::add, composition);
+            appendIsotopeTooltips(toolTip, composition);
         }
     }
 
