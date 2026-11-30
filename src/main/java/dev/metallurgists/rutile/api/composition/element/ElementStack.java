@@ -60,17 +60,6 @@ public class ElementStack implements IComposable {
 		RutileRegistries.ELEMENTS_REGISTRY.byNameCodec().fieldOf("id").forGetter(ElementStack::getElement)
     ).apply(instance, ElementStack::new));
 
-	public static final double ISOTOPE_TOLERANCE = 1e-3;
-
-	public static String validateIsotopes(List<Isotope> isotopes) {
-    	if (isotopes.isEmpty())
-        	return "Isotope list cannot be empty";
-    	double sum = isotopes.stream().mapToDouble(Isotope::getFraction).sum();
-    	if (Math.abs(sum - 1.0) > ISOTOPE_TOLERANCE)
-        	return "Isotope fractions must sum to 1, currently {sum}";
-    	return null;
-    }
-
     public ElementStack(ElementLike element, int amount, double mass) {
         this(element.asElement(), amount, mass, 0, null);
     }
