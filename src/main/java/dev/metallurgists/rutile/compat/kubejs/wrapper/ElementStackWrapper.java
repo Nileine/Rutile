@@ -145,7 +145,7 @@ public interface ElementStackWrapper {
             isotopes.add(new Isotope(mass, fraction));
         }
 
-        String error = ElementStack.validateIsotopes(isotopes);
+        String error = Isotope.validateIsotopes(isotopes);
         if (error != null) {
             throw new KubeRuntimeException(error).source(SourceLine.of(cx));
         }
