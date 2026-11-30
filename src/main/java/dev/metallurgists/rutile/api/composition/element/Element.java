@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Objects;
 
 public class Element implements IDisplayedName, ElementLike {
-    public static final Element NULL = new Element("?", 0xffbf4cd2,, 1, Rutile.id("null"));
+    public static final Element NULL = new Element("?", 0xffbf4cd2, 1, Rutile.id("null"));
 
     private String descriptionId;
 
