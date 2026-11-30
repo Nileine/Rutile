@@ -67,9 +67,9 @@ public class ElementStack implements IComposable {
             RutileRegistries.ELEMENTS_REGISTRY.byNameCodec().fieldOf("id").forGetter(ElementStack::getElement),
             Codec.INT.optionalFieldOf("amount", 1).forGetter(ElementStack::getAmount),
             Codec.DOUBLE.optionalFieldOf("mass").forGetter(es -> es.getMass() == es.getElement().getMass() ? Optional.empty() : Optional.of(es.getMass())),
-            Codec.INT.optionalFieldOf("oxidation").forGetter(es -> es.getOxidation() == es.getElement().getOxidation() ? Optional.empty() : Optional.of(es.getOxidation())),
+            Codec.INT.optionalFieldOf("oxidation").forGetter(es -> es.getOxidation() == 0 ? Optional.empty() : Optional.of(es.getOxidation())),
             Isotope.CODEC.listOf().optionalFieldOf("isotopes").forGetter(es -> Optional.ofNullable(es.getIsotopes()))
-    ).apply(instance, (el, am, ma, ox, iso) -> new ElementStack(el, am, ma.orElse(el.getMass()), ox.orElse(el.getOxidation()), iso.orElse(null))));
+    ).apply(instance, (el, am, ma, ox, iso) -> new ElementStack(el, am, ma.orElse(el.getMass()), ox.orElse(0), iso.orElse(null))));
 	
 	//What is this for?
 	public static final Codec<ElementStack> SINGLE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -87,12 +87,12 @@ public class ElementStack implements IComposable {
     	return null;
     }
 
-    public ElementStack(ElementLike element, int amount, double mass, int oxidation) {
-        this(element.asElement(), amount, mass, oxidation, null);
+    public ElementStack(ElementLike element, int amount, double mass) {
+        this(element.asElement(), amount, mass, 0, null);
     }
 
-    public ElementStack(ElementLike element, int amount, double mass) {
-        this(element.asElement(), amount, mass, element.asElement().getOxidation(), null);
+    public ElementStack(Element element, int amount, double mass) {
+        this(element.asElement(), amount, mass, 0, null);
     }
 
     public ElementStack(ElementLike element, int amount) {
