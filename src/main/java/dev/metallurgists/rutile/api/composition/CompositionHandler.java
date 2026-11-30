@@ -55,7 +55,7 @@ public class CompositionHandler {
             LangBuilder compositionName = RutileClient.getLang();
             createTooltip(compositionName, composition);
             add(toolTip, compositionName);
-            appendIsotopeTooltips(toolTip::add, composition);
+            Isotope.appendIsotopeTooltips(toolTip::add, List.copyOf(composition.getContainedElements().keySet()));
             return true;
         }
         return false;
@@ -67,7 +67,7 @@ public class CompositionHandler {
             LangBuilder compositionName = RutileClient.getLang();
             createTooltip(compositionName, composition);
             add(toolTip, compositionName);
-            appendIsotopeTooltips(toolTip, composition);
+            Isotope.appendIsotopeTooltips(toolTip, List.copyOf(composition.getContainedElements().keySet()));
         }
     }
 
@@ -95,18 +95,6 @@ public class CompositionHandler {
                 component = component.withStyle(style -> style.withColor(RutileConfig.getClient().tooltipColor.get()));
             }
             toolTip.accept(component);
-        }
-    }
-
-    private static void appendIsotopeTooltips(Consumer<Component> toolTip, Composition<?> composition) {
-        for (ElementStack stack : composition.getContainedElements().keySet()) {
-            if (stack.getIsotopes() == null) continue;
-            for (Isotope isotope : stack.getIsotopes()) {
-                MutableComponent name = Component.literal("  ")
-                        .append(formatSymbol(stack.getElement(), (int) Math.round(isotope.getMass())));
-                String percent = String.format(Locale.ROOT, " %.2f%%", isotope.getFraction() * 100.0);
-                toolTip.accept(name.append(Component.literal(percent).withStyle(ChatFormatting.YELLOW)));
-            }
         }
     }
     
