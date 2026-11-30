@@ -52,7 +52,7 @@ public class ElementStack implements IComposable {
             Codec.INT.optionalFieldOf("amount", 1).forGetter(ElementStack::getAmount),
             Codec.DOUBLE.optionalFieldOf("mass").forGetter(es -> es.getMass() == es.getElement().getMass() ? Optional.empty() : Optional.of(es.getMass())),
             Codec.INT.optionalFieldOf("oxidation").forGetter(es -> es.getOxidation() == 0 ? Optional.empty() : Optional.of(es.getOxidation())),
-            Isotope.CODEC.listOf().optionalFieldOf("isotopes", List.of()).forGetter(es -> es.getIsotopes() == null ? List.of() : es.getIsotopes())
+            Isotope.CODEC.listOf().optionalFieldOf("isotopes", List.of()).forGetter(ElementStack::getIsotopes)
         ).apply(instance, (el, am, ma, ox, iso) -> new ElementStack(el, am, ma.orElse(el.getMass()), ox.orElse(0), iso)));
 	
 	//What is this for?
