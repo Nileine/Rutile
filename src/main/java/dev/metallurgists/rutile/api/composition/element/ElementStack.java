@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.metallurgists.rutile.RutileClient;
 import dev.metallurgists.rutile.api.composition.IComposable;
+import dev.metallurgists.rutile.api.composition.element.Isotope;
 import dev.metallurgists.rutile.config.RutileConfig;
 import dev.metallurgists.rutile.registry.RutileRegistries;
 import dev.metallurgists.rutile.util.StringFormatUtil;
@@ -36,23 +37,6 @@ public class ElementStack implements IComposable {
 	@Getter
     private final List<Isotope> isotopes;
 
-	public static class Isotope {
-		public static final Codec<Isotope> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.DOUBLE.fieldOf("mass").forGetter(Isotope::getMass),
-            Codec.doubleRange(0.0, 1.0).fieldOf("fraction").forGetter(Isotope::getFraction)
-        ).apply(instance, Isotope::new));
-
-		@Getter
-		private final double mass;
-		@Getter
-		private final double fraction;
-
-		public Isotope(double mass, double fraction) {
-			this.mass = mass;
-			this.fraction = fraction;
-		}
-	}
-
     public ElementStack(Element element, int amount, double mass, int oxidation, List<Isotope> isotopes) {
         this.element = element;
         this.amount = amount;
@@ -68,8 +52,8 @@ public class ElementStack implements IComposable {
             Codec.INT.optionalFieldOf("amount", 1).forGetter(ElementStack::getAmount),
             Codec.DOUBLE.optionalFieldOf("mass").forGetter(es -> es.getMass() == es.getElement().getMass() ? Optional.empty() : Optional.of(es.getMass())),
             Codec.INT.optionalFieldOf("oxidation").forGetter(es -> es.getOxidation() == 0 ? Optional.empty() : Optional.of(es.getOxidation())),
-            Isotope.CODEC.listOf().optionalFieldOf("isotopes").forGetter(es -> Optional.ofNullable(es.getIsotopes()))
-    ).apply(instance, (el, am, ma, ox, iso) -> new ElementStack(el, am, ma.orElse(el.getMass()), ox.orElse(0), iso.orElse(null))));
+            Isotope.CODEC.listOf().optionalFieldOf("isotopes", List.of()).forGetter(es -> es.getIsotopes() == null ? List.of() : es.getIsotopes())
+        ).apply(instance, (el, am, ma, ox, iso) -> new ElementStack(el, am, ma.orElse(el.getMass()), ox.orElse(0), iso)));
 	
 	//What is this for?
 	public static final Codec<ElementStack> SINGLE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
