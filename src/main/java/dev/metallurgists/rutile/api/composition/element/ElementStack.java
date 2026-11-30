@@ -83,7 +83,7 @@ public class ElementStack implements IComposable {
         	return "Isotope list cannot be empty";
     	double sum = isotopes.stream().mapToDouble(Isotope::getFraction).sum();
     	if (Math.abs(sum - 1.0) > ISOTOPE_TOLERANCE)
-        	return "Isotope fractions must sum to 1, check your math";
+        	return "Isotope fractions must sum to 1, currently {sum}";
     	return null;
     }
 
