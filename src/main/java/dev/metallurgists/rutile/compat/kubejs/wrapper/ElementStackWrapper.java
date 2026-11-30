@@ -8,6 +8,7 @@ import dev.latvian.mods.rhino.util.HideFromJS;
 import dev.metallurgists.rutile.api.composition.element.Element;
 import dev.metallurgists.rutile.api.composition.element.ElementLike;
 import dev.metallurgists.rutile.api.composition.element.ElementStack;
+import dev.metallurgists.rutile.api.composition.element.Isotope;
 import dev.metallurgists.rutile.registry.RutileElements;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -125,7 +126,7 @@ public interface ElementStackWrapper {
     }
 
     @HideFromJS
-    private static List<ElementStack.Isotope> readIsotopes(Context cx, Object from) {
+    private static List<Isotope> readIsotopes(Context cx, Object from) {
         Object value = unwrap(from);
         if (value == null) return null;
         if (!(value instanceof Iterable<?> iterable)) {
@@ -133,7 +134,7 @@ public interface ElementStackWrapper {
                     .source(SourceLine.of(cx));
         }
 
-        List<ElementStack.Isotope> isotopes = new ArrayList<>();
+        List<Isotope> isotopes = new ArrayList<>();
         for (Object entry : iterable) {
             if (!(unwrap(entry) instanceof Map<?, ?> map) || !map.containsKey("mass") || !map.containsKey("fraction")) {
                 throw new KubeRuntimeException("Each isotope must have a 'mass' and a 'fraction'!")
@@ -141,7 +142,7 @@ public interface ElementStackWrapper {
             }
             double mass = ((Number) map.get("mass")).doubleValue();
             double fraction = ((Number) map.get("fraction")).doubleValue();
-            isotopes.add(new ElementStack.Isotope(mass, fraction));
+            isotopes.add(new Isotope(mass, fraction));
         }
 
         String error = ElementStack.validateIsotopes(isotopes);
