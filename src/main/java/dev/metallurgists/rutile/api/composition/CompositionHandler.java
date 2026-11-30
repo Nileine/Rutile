@@ -5,6 +5,7 @@ import dev.metallurgists.rutile.api.data.manager.composition.FluidCompositionMan
 import dev.metallurgists.rutile.api.data.manager.composition.ItemCompositionManager;
 import dev.metallurgists.rutile.api.composition.element.ElementStack;
 import dev.metallurgists.rutile.api.composition.element.Element;
+import dev.metallurgists.rutile.api.composition.element.Isotope;
 import dev.metallurgists.rutile.config.RutileConfig;
 import dev.metallurgists.rutile.util.StringFormatUtil;
 import net.createmod.catnip.lang.LangBuilder;
@@ -100,7 +101,7 @@ public class CompositionHandler {
     private static void appendIsotopeTooltips(Consumer<Component> toolTip, Composition<?> composition) {
         for (ElementStack stack : composition.getContainedElements().keySet()) {
             if (stack.getIsotopes() == null) continue;
-            for (ElementStack.Isotope isotope : stack.getIsotopes()) {
+            for (Isotope isotope : stack.getIsotopes()) {
                 MutableComponent name = Component.literal("  ")
                         .append(formatSymbol(stack.getElement(), (int) Math.round(isotope.getMass())));
                 String percent = String.format(Locale.ROOT, " %.2f%%", isotope.getFraction() * 100.0);
