@@ -64,18 +64,8 @@ public interface ElementStackWrapper {
         return new ElementStack(stack.getElement(), stack.getAmount(), stack.getMass(), oxidation, stack.getIsotopes());
     }
 
-    static ElementStack withIsotopes(Context cx, ElementStack stack, Object isotopes) {
+    static ElementStack withIsotopes(Context cx, ElementStack stack, List<Isotope> isotopes) {
         return new ElementStack(stack.getElement(), stack.getAmount(), stack.getMass(), stack.getOxidation(), readIsotopes(cx, isotopes));
-    }
-
-    static ElementStack fromId(Context cx, String id, int amount, Object isotopes) {
-        ResourceLocation parsed = ResourceLocation.tryParse(id);
-        if (parsed == null) {
-            throw new KubeRuntimeException("'%s' is not a valid element id".formatted(id))
-                    .source(SourceLine.of(cx));
-        }
-        ElementStack stack = require(cx, parsed).asStack(amount);
-        return withIsotopes(cx, stack, isotopes);
     }
 
     @HideFromJS
