@@ -2,6 +2,7 @@ package dev.metallurgists.rutile.api.composition.element;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.metallurgists.rutile.api.MoreCodecs;
 import dev.metallurgists.rutile.util.StringFormatUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -13,7 +14,7 @@ import java.util.function.Consumer;
 
 public record Isotope(double mass, double fraction) {
     public static final Codec<Isotope> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.DOUBLE.fieldOf("mass").forGetter(Isotope::mass),
+            MoreCodecs.POSITIVE_DOUBLE.fieldOf("mass").forGetter(Isotope::mass),
             Codec.doubleRange(0.0, 1.0).fieldOf("fraction").forGetter(Isotope::fraction)
     ).apply(instance, Isotope::new));
 
@@ -24,7 +25,7 @@ public record Isotope(double mass, double fraction) {
             return "Isotope list cannot be empty";
         double sum = isotopes.stream().mapToDouble(Isotope::fraction).sum();
         if (Math.abs(sum - 1.0) > ISOTOPE_TOLERANCE)
-            return "Isotope fractions must sum to 1, currently {sum}";
+            return "Isotope fractions must sum to 1, currently " + sum;
         return null;
     }
 

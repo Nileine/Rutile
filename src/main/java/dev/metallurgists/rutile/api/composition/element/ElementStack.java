@@ -4,8 +4,8 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.metallurgists.rutile.RutileClient;
+import dev.metallurgists.rutile.api.MoreCodecs;
 import dev.metallurgists.rutile.api.composition.IComposable;
-import dev.metallurgists.rutile.api.composition.element.Isotope;
 import dev.metallurgists.rutile.config.RutileConfig;
 import dev.metallurgists.rutile.registry.RutileRegistries;
 import dev.metallurgists.rutile.util.StringFormatUtil;
@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.TooltipFlag;
 
 import java.util.HashMap;
@@ -49,8 +50,8 @@ public class ElementStack implements IComposable {
 	
     public static final Codec<ElementStack> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             RutileRegistries.ELEMENTS_REGISTRY.byNameCodec().fieldOf("id").forGetter(ElementStack::getElement),
-            Codec.INT.optionalFieldOf("amount", 1).forGetter(ElementStack::getAmount),
-            Codec.DOUBLE.optionalFieldOf("mass").forGetter(es -> es.getMass() == es.getElement().getMass() ? Optional.empty() : Optional.of(es.getMass())),
+            ExtraCodecs.POSITIVE_INT.optionalFieldOf("amount", 1).forGetter(ElementStack::getAmount),
+            MoreCodecs.POSITIVE_DOUBLE.optionalFieldOf("mass").forGetter(es -> es.getMass() == es.getElement().getMass() ? Optional.empty() : Optional.of(es.getMass())),
             Codec.INT.optionalFieldOf("oxidation", 0).forGetter(ElementStack::getOxidation),
             Isotope.CODEC.listOf().optionalFieldOf("isotopes", List.of()).forGetter(ElementStack::getIsotopes)
         ).apply(instance, (el, am, ma, ox, iso) -> new ElementStack(el, am, ma.orElse(el.getMass()), ox, iso)));
