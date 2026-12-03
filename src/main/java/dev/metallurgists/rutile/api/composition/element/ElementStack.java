@@ -43,7 +43,7 @@ public class ElementStack implements IComposable {
         this.amount = amount;
         this.mass = mass == -1 ? element.getMass() : mass;
 		this.oxidation = oxidation;
-		this.isotopes = isotopes;
+		this.isotopes = isotopes == null || isotopes.isEmpty() ? List.of() : List.copyOf(isotopes);
     }
 
     public static final ElementStack NULL = new ElementStack(Element.NULL, 1);
@@ -52,9 +52,9 @@ public class ElementStack implements IComposable {
             RutileRegistries.ELEMENTS_REGISTRY.byNameCodec().fieldOf("id").forGetter(ElementStack::getElement),
             ExtraCodecs.POSITIVE_INT.optionalFieldOf("amount", 1).forGetter(ElementStack::getAmount),
             MoreCodecs.POSITIVE_DOUBLE.optionalFieldOf("mass").forGetter(es -> es.getMass() == es.getElement().getMass() ? Optional.empty() : Optional.of(es.getMass())),
-            Codec.INT.optionalFieldOf("oxidation", 0).forGetter(ElementStack::getOxidation),
-            Isotope.CODEC.listOf().optionalFieldOf("isotopes", List.of()).forGetter(ElementStack::getIsotopes)
-        ).apply(instance, (el, am, ma, ox, iso) -> new ElementStack(el, am, ma.orElse(el.getMass()), ox, iso)));
+            Codec.INT.optionalFieldOf("oxidation").forGetter(es -> es.getOxidation() == es.getElement().getOxidation() ? Optional.empty() : Optional.of(es.getOxidation())),
+            Isotope.CODEC.listOf().optionalFieldOf("isotopes").forGetter(es -> es.getIsotopes().isEmpty() ? Optional.empty() : Optional.of(es.getIsotopes()))
+        ).apply(instance, (el, am, ma, ox, iso) -> new ElementStack(el, am, ma.orElse(el.getMass()), ox.orElse(el.getOxidation()), iso.orElse(el.getIsotopes()))));
 	
 	//What is this for?
 	public static final Codec<ElementStack> SINGLE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -62,31 +62,31 @@ public class ElementStack implements IComposable {
     ).apply(instance, ElementStack::new));
 
     public ElementStack(ElementLike element, int amount, double mass) {
-        this(element.asElement(), amount, mass, 0, List.of());
+        this(element.asElement(), amount, mass, element.asElement().getOxidation(), element.asElement().getIsotopes());
     }
 
     public ElementStack(Element element, int amount, double mass) {
-        this(element.asElement(), amount, mass, 0, List.of());
+        this(element.asElement(), amount, mass, element.getOxidation(), element.getIsotopes());
     }
 
     public ElementStack(ElementLike element, int amount) {
-        this(element.asElement(), amount, element.asElement().getMass());
+        this(element.asElement(), amount, element.asElement().getMass(), element.asElement().getOxidation(), element.asElement().getIsotopes());
     }
 
     public ElementStack(ElementLike element) {
-        this(element.asElement(), 1, element.asElement().getMass());
+        this(element.asElement(), 1, element.asElement().getMass(), element.asElement().getOxidation(), element.asElement().getIsotopes());
     }
 
     public static ElementStack of(Element element) {
-        return new ElementStack(element, 1, element.getMass());
+        return new ElementStack(element, 1, element.getMass(), element.getOxidation(), element.getIsotopes());
     }
 
     public static ElementStack of(Element element, int amount) {
-        return new ElementStack(element, amount, element.getMass());
+        return new ElementStack(element, amount, element.getMass(), element.getOxidation(), element.getIsotopes());
     }
 
     public static ElementStack of(Element element, double mass, int amount) {
-        return new ElementStack(element, amount, mass);
+        return new ElementStack(element, amount, mass, element.getOxidation(), element.getIsotopes());
     }
 
     public ResourceLocation getId() {
@@ -116,7 +116,16 @@ public class ElementStack implements IComposable {
     }
 
     public ElementStack copyWithElement(ElementLike element) {
-        return new ElementStack(element, this.amount);
+        Element el = element.asElement();
+        return new ElementStack(el, this.amount, this.mass, this.oxidation, this.isotopes.isEmpty() ? el.getIsotopes() : this.isotopes);
+    }
+
+    public ElementStack copyWithOxidation(int oxidation) {
+        return oxidation == this.oxidation ? this : new ElementStack(this.element, this.amount, this.mass, oxidation, this.isotopes);
+    }
+
+    public ElementStack copyWithIsotopes(List<Isotope> isotopes) {
+        return new ElementStack(this.element, this.amount, this.mass, this.oxidation, isotopes);
     }
 
     public LangBuilder getDisplay() {

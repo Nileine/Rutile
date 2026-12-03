@@ -5,6 +5,7 @@ import dev.metallurgists.rutile.api.RegistryHelper;
 import dev.metallurgists.rutile.api.composition.element.DeferredElements;
 import dev.metallurgists.rutile.api.composition.element.Element;
 import dev.metallurgists.rutile.api.composition.element.ElementLike;
+import dev.metallurgists.rutile.api.composition.element.Isotope;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -12,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class RutileElements {
-
+    //TODO - Add isotopes
     public static final ElementLike NULL = create(Element.NULL),
             H  =  create("hydrogen", "H", 0xff9175dc, 1.008),
             He =  create("helium", "He", 0xfffcc6f7, 4.0026),
@@ -150,6 +151,30 @@ public class RutileElements {
 
     public static ElementLike create(ResourceLocation id, String symbol, int colour, double mass) {
         return create(new Element(symbol, colour, mass, id));
+    }
+
+    public static ElementLike create(String name, String symbol, int colour, double mass, List<Isotope> isotopes) {
+        return create(new Element(symbol, colour, mass, Rutile.id(name), isotopes));
+    }
+
+    public static ElementLike create(ResourceLocation id, String symbol, int colour, double mass, List<Isotope> isotopes) {
+        return create(new Element(symbol, colour, mass, id, isotopes));
+    }
+
+    public static ElementLike create(String name, String symbol, int colour, double mass, int oxidation) {
+        return create(new Element(symbol, colour, mass, Rutile.id(name), oxidation));
+    }
+
+    public static ElementLike create(ResourceLocation id, String symbol, int colour, double mass, int oxidation) {
+        return create(new Element(symbol, colour, mass, id, oxidation));
+    }
+
+    public static ElementLike create(String name, String symbol, int colour, double mass, List<Isotope> isotopes, int oxidation) {
+        return create(new Element(symbol, colour, mass, Rutile.id(name), isotopes, oxidation));
+    }
+
+    public static ElementLike create(ResourceLocation id, String symbol, int colour, double mass, List<Isotope> isotopes, int oxidation) {
+        return create(new Element(symbol, colour, mass, id, isotopes, oxidation));
     }
 
     public static ElementLike create(Element element) {

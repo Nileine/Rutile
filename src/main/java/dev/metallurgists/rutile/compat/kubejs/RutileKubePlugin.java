@@ -57,7 +57,7 @@ public final class RutileKubePlugin implements IRutilePlugin, KubeJSPlugin {
             for (KubeElementBuilder.Builder built : builder.getBuilders()) {
                 var framework = built.getBasis();
                 toGenerateLang.add(framework.id());
-                RutileElements.create(framework.id(), framework.symbol(), framework.color(), framework.mass());
+                RutileElements.create(framework.id(), framework.symbol(), framework.color(), framework.mass(), built.getIsotopes(), built.getOxidation());
             }
         }
     }

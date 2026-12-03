@@ -6,6 +6,7 @@ import lombok.Getter;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.List;
 import java.util.Objects;
 
 public class Element implements IDisplayedName, ElementLike {
@@ -25,11 +26,38 @@ public class Element implements IDisplayedName, ElementLike {
     @Getter
     private final int color;
 
+    @Getter
+    private final List<Isotope> isotopes;
+
+    @Getter
+    private final int oxidation;
+
     public Element(String symbol, int color, double mass, ResourceLocation id) {
+        this(symbol, color, mass, id, List.of(), 0);
+    }
+
+    public Element(String symbol, int color, double mass, ResourceLocation id, List<Isotope> isotopes) {
+        this(symbol, color, mass, id, isotopes, 0);
+    }
+
+    public Element(String symbol, int color, double mass, ResourceLocation id, int oxidation) {
+        this(symbol, color, mass, id, List.of(), oxidation);
+    }
+
+    public Element(String symbol, int color, double mass, ResourceLocation id, List<Isotope> isotopes, int oxidation) {
         this.symbol = symbol;
         this.color = color;
         this.mass = mass;
         this.id = id;
+        List<Isotope> copy = isotopes == null || isotopes.isEmpty() ? List.of() : List.copyOf(isotopes);
+        if (!copy.isEmpty()) {
+            String error = Isotope.validateIsotopes(copy);
+            if (error != null) {
+                throw new IllegalArgumentException("Invalid isotopes for element " + id + ": " + error);
+            }
+        }
+        this.isotopes = copy;
+        this.oxidation = oxidation;
     }
 
     /**

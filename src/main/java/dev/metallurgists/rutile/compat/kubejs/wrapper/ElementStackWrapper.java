@@ -64,7 +64,7 @@ public interface ElementStackWrapper {
         return new ElementStack(stack.getElement(), stack.getAmount(), stack.getMass(), oxidation, stack.getIsotopes());
     }
 
-    static ElementStack withIsotopes(Context cx, ElementStack stack, List<Isotope> isotopes) {
+    static ElementStack withIsotopes(Context cx, ElementStack stack, Object isotopes) {
         return new ElementStack(stack.getElement(), stack.getAmount(), stack.getMass(), stack.getOxidation(), readIsotopes(cx, isotopes));
     }
 

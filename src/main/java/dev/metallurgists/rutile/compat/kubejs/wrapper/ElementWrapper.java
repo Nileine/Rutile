@@ -47,6 +47,10 @@ public interface ElementWrapper {
         return new ElementStack(resolved, 1, resolved.getMass(), 0, list);
     }
 
+    static ElementStack of(Element element, int amount) {
+        return element.asStack(amount);
+    }
+
     static boolean isNull(Element element) {
         return element.isNull();
     }
