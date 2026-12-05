@@ -8,9 +8,14 @@ import dev.latvian.mods.rhino.util.HideFromJS;
 import dev.metallurgists.rutile.api.composition.element.Element;
 import dev.metallurgists.rutile.api.composition.element.ElementLike;
 import dev.metallurgists.rutile.api.composition.element.ElementStack;
+import dev.metallurgists.rutile.api.composition.element.Isotope;
 import dev.metallurgists.rutile.registry.RutileElements;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public interface ElementStackWrapper {
     @HideFromJS
@@ -35,11 +40,6 @@ public interface ElementStackWrapper {
         return element.asStack(amount);
     }
 
-
-    static ElementStack of(ElementStack stack, double mass) {
-        return new ElementStack(stack.getElement(), stack.getAmount(), mass);
-    }
-
     static ElementStack copyWithAmount(ElementStack stack, int amount) {
         return stack.copyWithAmount(amount);
     }
@@ -54,6 +54,18 @@ public interface ElementStackWrapper {
 
     static ElementStack getEmpty() {
         return ElementStack.NULL;
+    }
+
+    static ElementStack withMass(ElementStack stack, double mass) {
+        return new ElementStack(stack.getElement(), stack.getAmount(), mass, stack.getOxidation(), stack.getIsotopes());
+    }
+
+    static ElementStack withOxidation(ElementStack stack, int oxidation) {
+        return new ElementStack(stack.getElement(), stack.getAmount(), stack.getMass(), oxidation, stack.getIsotopes());
+    }
+
+    static ElementStack withIsotopes(Context cx, ElementStack stack, Object isotopes) {
+        return new ElementStack(stack.getElement(), stack.getAmount(), stack.getMass(), stack.getOxidation(), readIsotopes(cx, isotopes));
     }
 
     @HideFromJS
@@ -101,5 +113,32 @@ public interface ElementStackWrapper {
             value = wrapper.unwrap();
         }
         return value;
+    }
+
+    @HideFromJS
+    private static List<Isotope> readIsotopes(Context cx, Object from) {
+        Object value = unwrap(from);
+        if (value == null) return null;
+        if (!(value instanceof Iterable<?> iterable)) {
+            throw new KubeRuntimeException("Isotope must be an array of {mass, fraction} objects!")
+                    .source(SourceLine.of(cx));
+        }
+
+        List<Isotope> isotopes = new ArrayList<>();
+        for (Object entry : iterable) {
+            if (!(unwrap(entry) instanceof Map<?, ?> map) || !map.containsKey("mass") || !map.containsKey("fraction")) {
+                throw new KubeRuntimeException("Each isotope must have a 'mass' and a 'fraction'!")
+                        .source(SourceLine.of(cx));
+            }
+            double mass = ((Number) map.get("mass")).doubleValue();
+            double fraction = ((Number) map.get("fraction")).doubleValue();
+            isotopes.add(new Isotope(mass, fraction));
+        }
+
+        String error = Isotope.validateIsotopes(isotopes);
+        if (error != null) {
+            throw new KubeRuntimeException(error).source(SourceLine.of(cx));
+        }
+        return isotopes;
     }
 }

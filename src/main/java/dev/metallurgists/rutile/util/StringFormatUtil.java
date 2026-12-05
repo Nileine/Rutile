@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 public class StringFormatUtil {
     private static final int SMALL_DOWN_NUMBER_BASE = '₀'; //₀
     private static final int SMALL_UP_NUMBER_BASE = '⁰'; //⁰
+    private static final int SMALL_UP_NUMBER_ONE = '¹'; //¹
     private static final int SMALL_UP_NUMBER_TWO = '²'; //²
     private static final int SMALL_UP_NUMBER_THREE = '³'; //³
     private static final int NUMBER_BASE = '0';
@@ -36,7 +37,10 @@ public class StringFormatUtil {
             int relativeIndex = charArray[i] - NUMBER_BASE;
             if (relativeIndex >= 0 && relativeIndex <= 9) {
                 if (isUp) {
-                    if (relativeIndex == 2 ) {
+                    if (relativeIndex == 1 ) {
+                        charArray[i] = SMALL_UP_NUMBER_ONE;
+                        continue;
+                    } else if (relativeIndex == 2 ) {
                         charArray[i] = SMALL_UP_NUMBER_TWO;
                         continue;
                     } else if (relativeIndex == 3) {
@@ -53,6 +57,11 @@ public class StringFormatUtil {
 
     public static String toLowerCaseUnder(String string) {
         return CaseFormat.UPPER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, string);
+    }
+
+    public static String toSuperscriptCharge(int charge) {
+        String sign = charge > 0 ? "⁺" : "⁻";
+        return sign + toSmallUpNumbers(String.valueOf(Math.abs(charge)));
     }
 
     public static String toEnglishName(Object internalName) {

@@ -4,14 +4,17 @@ public interface ElementLike {
     Element asElement();
 
     default ElementStack asStack() {
-        return ElementStack.of(asElement());
+        Element element = asElement();
+        return new ElementStack(element, 1, element.getMass(), element.getOxidation(), element.getIsotopes());
     }
 
     default ElementStack asStack(int amount) {
-        return ElementStack.of(asElement(), amount);
+        Element element = asElement();
+        return new ElementStack(element, amount, element.getMass(), element.getOxidation(), element.getIsotopes());
     }
 
     default ElementStack asStack(double mass, int amount) {
-        return ElementStack.of(asElement(), mass, amount);
+        Element element = asElement();
+        return new ElementStack(element, amount, mass, element.getOxidation(), element.getIsotopes());
     }
 }

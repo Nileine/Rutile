@@ -18,6 +18,7 @@ import dev.metallurgists.rutile.api.composition.RutileCompositions;
 import dev.metallurgists.rutile.api.composition.element.Element;
 import dev.metallurgists.rutile.api.composition.element.ElementLike;
 import dev.metallurgists.rutile.api.composition.element.ElementStack;
+import dev.metallurgists.rutile.api.composition.element.Isotope;
 import dev.metallurgists.rutile.api.data.manager.composition.AbstractCompositionManager;
 import dev.metallurgists.rutile.api.plugin.IRutilePlugin;
 import dev.metallurgists.rutile.api.plugin.PluginConfig;
@@ -30,6 +31,7 @@ import dev.metallurgists.rutile.compat.kubejs.registry.KubeElementBuilder;
 import dev.metallurgists.rutile.compat.kubejs.registry.KubeRegistrate;
 import dev.metallurgists.rutile.compat.kubejs.wrapper.ElementStackWrapper;
 import dev.metallurgists.rutile.compat.kubejs.wrapper.ElementWrapper;
+import dev.metallurgists.rutile.compat.kubejs.wrapper.IsotopeWrapper;
 import dev.metallurgists.rutile.registry.RutileElements;
 import net.minecraft.resources.ResourceLocation;
 
@@ -52,9 +54,10 @@ public final class RutileKubePlugin implements IRutilePlugin, KubeJSPlugin {
         if (RutileKubeEvents.REGISTER_ELEMENTS.hasListeners()) {
             KubeElementBuilder builder = new KubeElementBuilder();
             RutileKubeEvents.REGISTER_ELEMENTS.post(ScriptType.STARTUP, builder);
-            for (KubeElementBuilder.Built built : builder.getBuiltElements()) {
-                toGenerateLang.add(built.id());
-                RutileElements.create(built.id(), built.symbol(), built.color(), built.mass());
+            for (KubeElementBuilder.Builder built : builder.getBuilders()) {
+                var framework = built.getBasis();
+                toGenerateLang.add(framework.id());
+                RutileElements.create(framework.id(), framework.symbol(), framework.color(), framework.mass(), built.getIsotopes(), built.getOxidation());
             }
         }
     }
@@ -75,12 +78,14 @@ public final class RutileKubePlugin implements IRutilePlugin, KubeJSPlugin {
         registry.register(ElementLike.class, ElementWrapper::wrapElement);
         registry.register(ElementStack.class, ElementStackWrapper::wrapElementStack);
         registry.register(CompositionEntry.class, CompositionEntryWrapper::wrapEntry);
+        registry.register(Isotope.class, IsotopeWrapper::wrapIsotope);
     }
 
     @Override
     public void registerBindings(BindingRegistry bindings) {
         bindings.add("Element", ElementWrapper.class);
         bindings.add("ElementStack", ElementStackWrapper.class);
+        bindings.add("Isotope", IsotopeWrapper.class);
     }
 
     @Override
