@@ -21,14 +21,6 @@ public record Material(
         parts = Set.copyOf(parts);
     }
 
-    private static int count(String text, String token) {
-        int n = 0;
-        for (int i = text.indexOf(token); i >= 0; i = text.indexOf(token, i + token.length())) {
-            n++;
-        }
-        return n;
-    }
-
     public <T> T getVariable(VariableKey<T> key) {
         Object value = variables.get(key);
         return value != null ? key.type().cast(value) : key.defaultValue();
