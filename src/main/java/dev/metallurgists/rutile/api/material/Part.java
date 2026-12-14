@@ -6,7 +6,7 @@ import net.minecraft.resources.ResourceKey;
 
 import java.util.Objects;
 
-public final class Part {
+public class Part {
     public static final String DEFAULT_PATTERN = "%s_%p";
 
     private final String name;
