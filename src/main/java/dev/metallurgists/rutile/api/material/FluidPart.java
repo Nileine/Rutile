@@ -1,15 +1,26 @@
 package dev.metallurgists.rutile.api.material;
 
-import java.util.Arrays;
-import java.util.stream.Collectors;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 
 import dev.metallurgists.rutile.Rutile;
 
-public final class FluidPart {
+public final class FluidPart extends Part {
 
-    private FluidPart() {}
+    public FluidPart(String name) {
+        super(name, Registries.FLUID);
+    }
+
+    public FluidPart(String name, String pattern) {
+        super(name, Registries.FLUID, pattern);
+    }
+
+    public FluidPart withPattern(String newPattern) {
+        return new FluidPart(name(), newPattern);
+    }
 
     public static void register(String id) {
         Rutile.getRegistrate()
