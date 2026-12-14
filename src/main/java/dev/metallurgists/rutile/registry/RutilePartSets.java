@@ -6,7 +6,13 @@ import dev.metallurgists.rutile.api.material.PartSet;
 public final class RutilePartSets {
 
     public static final PartSet METAL = PartSet.of("metal",
-            BLOCK, INGOT, NUGGET, PLATE, DUST);
+        BLOCK,
+        INGOT,
+        NUGGET,
+        SHEET,
+        DUST,
+        MOLTEN
+    );
 
     private RutilePartSets() {}
 }
