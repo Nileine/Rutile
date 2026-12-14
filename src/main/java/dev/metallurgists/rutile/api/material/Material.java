@@ -9,16 +9,38 @@ import java.util.Set;
 
 import net.minecraft.resources.ResourceLocation;
 
-public record Material(
-    ResourceLocation id,
-    Map<VariableKey<?>, Object> variables,
-    Map<ModuleKey<?>, Object> modules,
-    Set<Part> parts
-) {
-    public Material {
-        variables = Map.copyOf(variables);
-        modules = Map.copyOf(modules);
-        parts = Set.copyOf(parts);
+public final class Material {
+    private final ResourceLocation id;
+    private final Map<VariableKey<?>, Object> variables;
+    private final Map<ModuleKey<?>, Object> modules;
+    private final Set<Part> parts;
+
+    public Material(
+        ResourceLocation id,
+        Map<VariableKey<?>, Object> variables,
+        Map<ModuleKey<?>, Object> modules,
+        Set<Part> parts
+    ) {
+        this.id = id;
+        this.variables = Map.copyOf(variables);
+        this.modules = Map.copyOf(modules);
+        this.parts = Set.copyOf(parts);
+    }
+
+    public ResourceLocation id() {
+        return id;
+    }
+
+    public Map<VariableKey<?>, Object> variables() {
+        return variables;
+    }
+
+    public Map<ModuleKey<?>, Object> modules() {
+        return modules;
+    }
+
+    public Set<Part> parts() {
+        return parts;
     }
 
     public <T> T getVariable(VariableKey<T> key) {
