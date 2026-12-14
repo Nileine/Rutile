@@ -1,30 +1,55 @@
 package dev.metallurgists.rutile.api.material;
 
-public record Part(String name, PartType type, String pattern) {
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+
+import java.util.Objects;
+
+public final class Part {
     public static final String DEFAULT_PATTERN = "%s_%p";
 
-    public Part {
+    private final String name;
+    private final ResourceKey<? extends Registry<?>> registryKey;
+    private final String pattern;
+
+    public Part(String name, ResourceKey<? extends Registry<?>> registryKey, String pattern) {
         validatePattern(pattern);
+        this.name = Objects.requireNonNull(name, "name");
+        this.registryKey = Objects.requireNonNull(registryKey, "registryKey");
+        this.pattern = pattern;
     }
 
-    public Part(String name, PartType type) {
-        this(name, type, DEFAULT_PATTERN);
+    public Part(String name, ResourceKey<? extends Registry<?>> registryKey) {
+        this(name, registryKey, DEFAULT_PATTERN);
     }
 
     public static Part item(String name) {
-        return new Part(name, PartType.ITEM);
+        return new Part(name, Registries.ITEM);
     }
 
     public static Part block(String name) {
-        return new Part(name, PartType.BLOCK);
+        return new Part(name, Registries.BLOCK);
     }
 
     public static Part fluid(String name) {
-        return new Part(name, PartType.FLUID);
+        return new Part(name, Registries.FLUID);
+    }
+
+    public String name() {
+        return name;
+    }
+
+    public ResourceKey<? extends Registry<?>> registryKey() {
+        return registryKey;
+    }
+
+    public String pattern() {
+        return pattern;
     }
 
     public Part withPattern(String newPattern) {
-        return new Part(name, type, newPattern);
+        return new Part(name, registryKey, newPattern);
     }
 
     public String idFor(String materialName) {
