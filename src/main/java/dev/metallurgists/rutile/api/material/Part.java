@@ -32,9 +32,9 @@ public record Part(String name, PartType type, String pattern) {
     }
 
     private static void validatePattern(String pattern) {
-        if (count(pattern, "%s") != 1 || count(pattern, "%p") != 1) {
+        if (count(pattern, "%s") != 1 || count(pattern, "%p") > 1) {
             throw new IllegalArgumentException(
-                "Part id pattern must contain exactly one %s (material) and one %p (part), got: " + pattern);
+                "Part id pattern must contain exactly one %s (material) and a maximum of one %p (part), got: " + pattern);
         }
     }
 
