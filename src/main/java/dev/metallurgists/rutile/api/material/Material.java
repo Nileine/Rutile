@@ -10,16 +10,23 @@ import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 
 public record Material(
-        ResourceLocation id,
-        Map<VariableKey<?>, Object> variables,
-        Map<ModuleKey<?>, Object> modules,
-        Set<Part> parts
+    ResourceLocation id,
+    Map<VariableKey<?>, Object> variables,
+    Map<ModuleKey<?>, Object> modules,
+    Set<Part> parts
 ) {
-
     public Material {
         variables = Map.copyOf(variables);
         modules = Map.copyOf(modules);
         parts = Set.copyOf(parts);
+    }
+
+    private static int count(String text, String token) {
+        int n = 0;
+        for (int i = text.indexOf(token); i >= 0; i = text.indexOf(token, i + token.length())) {
+            n++;
+        }
+        return n;
     }
 
     public <T> T getVariable(VariableKey<T> key) {
@@ -36,7 +43,7 @@ public record Material(
     }
 
     public String partId(Part part) {
-        return id.getPath() + "_" + part.name();
+        return part.idFor(id.getPath());
     }
 
     public List<String> partIds() {
@@ -54,7 +61,6 @@ public record Material(
     }
 
     public static final class Builder {
-
         private final ResourceLocation id;
         private final Map<VariableKey<?>, Object> variables = new HashMap<>();
         private final Map<ModuleKey<?>, Object> modules = new HashMap<>();
