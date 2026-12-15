@@ -1,8 +1,6 @@
 package dev.metallurgists.rutile.api.material;
 
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 
@@ -18,11 +16,13 @@ public final class FluidPart extends Part {
         super(name, Registries.FLUID, pattern);
     }
 
+    @Override
     public FluidPart withPattern(String newPattern) {
         return new FluidPart(name(), newPattern);
     }
 
-    public static void register(String id) {
+    @Override
+    public void register(String id) {
         Rutile.getRegistrate()
             .fluid(id,
                 Rutile.id("block/" + id + "_still"),
