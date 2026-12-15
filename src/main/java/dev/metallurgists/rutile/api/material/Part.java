@@ -1,10 +1,15 @@
 package dev.metallurgists.rutile.api.material;
 
+import java.util.Objects;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
-import java.util.Objects;
+import dev.metallurgists.rutile.Rutile;
 
 public class Part {
     public static final String DEFAULT_PATTERN = "%s_%p";
@@ -25,15 +30,15 @@ public class Part {
     }
 
     public static Part item(String name) {
-        return new Part(name, Registries.ITEM);
+        return new ItemPart(name);
     }
 
     public static Part block(String name) {
-        return new Part(name, Registries.BLOCK);
+        return new BlockPart(name);
     }
 
     public static Part fluid(String name) {
-        return new Part(name, Registries.FLUID);
+        return new FluidPart(name);
     }
 
     public String name() {
@@ -56,6 +61,10 @@ public class Part {
         return pattern.replace("%p", name).formatted(materialName);
     }
 
+    public void register(String id) {
+        throw new IllegalStateException("No registration handler for registry: " + registryKey);
+    }
+
     private static void validatePattern(String pattern) {
         if (count(pattern, "%s") != 1 || count(pattern, "%p") > 1) {
             throw new IllegalArgumentException(
@@ -69,5 +78,52 @@ public class Part {
             n++;
         }
         return n;
+    }
+
+    public static class ItemPart extends Part {
+        public ItemPart(String name) {
+            super(name, Registries.ITEM);
+        }
+
+        public ItemPart(String name, String pattern) {
+            super(name, Registries.ITEM, pattern);
+        }
+
+        @Override
+        public ItemPart withPattern(String newPattern) {
+            return new ItemPart(name(), newPattern);
+        }
+
+        @Override
+        public void register(String id) {
+            Rutile.getRegistrate()
+                .item(id, Item::new)
+                .register();
+        }
+    }
+
+    public static class BlockPart extends Part {
+        public BlockPart(String name) {
+            super(name, Registries.BLOCK);
+        }
+
+        public BlockPart(String name, String pattern) {
+            super(name, Registries.BLOCK, pattern);
+        }
+
+        @Override
+        public BlockPart withPattern(String newPattern) {
+            return new BlockPart(name(), newPattern);
+        }
+
+        @Override
+        public void register(String id) {
+            Rutile.getRegistrate()
+                .block(id, Block::new)
+                .initialProperties(() -> Blocks.IRON_BLOCK)
+                .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry()))
+                .simpleItem()
+                .register();
+        }
     }
 }
