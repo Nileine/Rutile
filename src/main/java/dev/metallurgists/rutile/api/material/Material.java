@@ -94,8 +94,8 @@ public final class Material {
             return this;
         }
 
-        public Builder addPart(Part part) {
-            parts.add(part);
+        public Builder addPart(Part... parts) {
+            this.parts.addAll(List.of(parts));
             return this;
         }
 
