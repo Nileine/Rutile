@@ -53,7 +53,7 @@ public class Part {
     }
 
     public String idFor(String materialName) {
-        return pattern.replace("%s", materialName).replace("%p", name);
+        return pattern.replace("%p", name).formatted(materialName);
     }
 
     private static void validatePattern(String pattern) {
